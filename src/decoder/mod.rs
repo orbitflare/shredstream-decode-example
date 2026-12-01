@@ -67,8 +67,8 @@ impl DecoderRegistry {
             };
 
             if let Some(decoders) = self.decoders.get(&program_id) {
-                let signature = signature_b58
-                    .get_or_insert_with(|| bs58::encode(signature).into_string());
+                let signature =
+                    signature_b58.get_or_insert_with(|| bs58::encode(signature).into_string());
                 for decoder in decoders {
                     if let Some(decoded) =
                         decoder.decode(accounts, ix_accounts, data, signature, slot)

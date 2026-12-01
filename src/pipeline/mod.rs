@@ -190,7 +190,8 @@ impl ShredPipeline {
 
             while let Ok(rec) = recovered.try_recv() {
                 txs.clear();
-                self.fec_tracker.apply_recovered(rec.slot, rec.shreds, &mut txs);
+                self.fec_tracker
+                    .apply_recovered(rec.slot, rec.shreds, &mut txs);
                 self.dispatch(rec.slot, &txs, decode.then_some(&mut emit));
             }
 
@@ -230,7 +231,11 @@ impl ShredPipeline {
 
     pub fn process_raw(&mut self, raw: &[u8]) -> Vec<DecodedInstruction> {
         let mut results = Vec::new();
-        self.process_packet(raw, &mut Vec::new(), Some(&mut |_, inst| results.push(inst)));
+        self.process_packet(
+            raw,
+            &mut Vec::new(),
+            Some(&mut |_, inst| results.push(inst)),
+        );
         results
     }
 

@@ -105,9 +105,8 @@ impl<'a> Reader<'a> {
 
     #[inline]
     fn u64_le(&mut self) -> Option<u64> {
-        self.take(8).map(|s| {
-            u64::from_le_bytes([s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]])
-        })
+        self.take(8)
+            .map(|s| u64::from_le_bytes([s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]]))
     }
 
     /// Solana `short_vec` length: 7 bits per byte, at most 3 bytes, fits a u16.
@@ -131,7 +130,12 @@ impl<'a> Reader<'a> {
 #[inline]
 fn keys_from_bytes(raw: &[u8], count: usize) -> Vec<Pubkey> {
     let mut keys = Vec::with_capacity(count);
-    keys.extend(raw.as_chunks::<32>().0.iter().map(|k| Pubkey::new_from_array(*k)));
+    keys.extend(
+        raw.as_chunks::<32>()
+            .0
+            .iter()
+            .map(|k| Pubkey::new_from_array(*k)),
+    );
     keys
 }
 
@@ -347,9 +351,7 @@ impl EntryStream {
 
     /// True once every entry is parsed and only zero padding follows.
     pub fn is_complete(&self) -> bool {
-        !self.failed
-            && self.entries_left == Some(0)
-            && self.buf[self.pos..].iter().all(|&b| b == 0)
+        !self.failed && self.entries_left == Some(0) && self.buf[self.pos..].iter().all(|&b| b == 0)
     }
 
     pub fn push(&mut self, payload: &[u8], out: &mut Vec<ParsedTx>) {
@@ -382,8 +384,7 @@ impl EntryStream {
             let mut txs_left = match self.txs_left {
                 Some(n) => n,
                 None => {
-                    let Some(header) = self.buf.get(self.pos..self.pos + ENTRY_HEADER_SIZE)
-                    else {
+                    let Some(header) = self.buf.get(self.pos..self.pos + ENTRY_HEADER_SIZE) else {
                         return;
                     };
                     let count = u64::from_le_bytes(header[40..48].try_into().unwrap());
@@ -481,20 +482,16 @@ mod tests {
 
     /// V1 transaction bytes per SIMD-0385.
     fn v1_tx_bytes() -> Vec<u8> {
-        let mut b = vec![
-            V1_PREFIX,
-            // MessageHeader
-            1, // num_required_signatures
-            0, // num_readonly_signed
-            1, // num_readonly_unsigned
-        ];
+        // MessageHeader: num_required_signatures, num_readonly_signed,
+        // num_readonly_unsigned
+        let mut b = vec![V1_PREFIX, 1, 0, 1];
         // config mask: priority fee (0b11) + compute unit limit (0b100)
         b.extend_from_slice(&(V1_MASK_PRIORITY_FEE | V1_MASK_COMPUTE_UNIT_LIMIT).to_le_bytes());
         // lifetime specifier
         b.extend_from_slice(&[0xaa; 32]);
         b.push(2); // num_instructions
         b.push(3); // num_addresses
-        // addresses
+                   // addresses
         b.extend_from_slice(&[0x11; 32]);
         b.extend_from_slice(&[0x22; 32]);
         b.extend_from_slice(&[0x33; 32]);
@@ -511,7 +508,7 @@ mod tests {
         b.extend_from_slice(&[9, 8, 7]); // ix0 data
         b.extend_from_slice(&[0]); // ix1 accounts
         b.extend_from_slice(&[5, 4, 3, 2, 1]); // ix1 data
-        // signatures (num_required_signatures x 64)
+                                               // signatures (num_required_signatures x 64)
         b.extend_from_slice(&[0x42; 64]);
         b
     }
@@ -567,7 +564,10 @@ mod tests {
         assert_eq!(parsed.version, TxVersion::V0);
         assert_eq!(parsed.signature, [8u8; 64]);
         assert_eq!(parsed.account_keys, vec![key(4), key(5)]);
-        assert_eq!(parsed.instructions, vec![(1u8, vec![0, 2, 3], vec![1, 2, 3])]);
+        assert_eq!(
+            parsed.instructions,
+            vec![(1u8, vec![0, 2, 3], vec![1, 2, 3])]
+        );
     }
 
     #[test]

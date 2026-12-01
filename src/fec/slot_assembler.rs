@@ -83,9 +83,9 @@ impl SlotAssembler {
 
         // Cheap rejection before parsing: a batch starts with its entry count.
         let first = &self.pending[&start].1;
-        let plausible = first
-            .get(..8)
-            .is_some_and(|b| (1..=MAX_ORPHAN_ENTRIES).contains(&u64::from_le_bytes(b.try_into().unwrap())));
+        let plausible = first.get(..8).is_some_and(|b| {
+            (1..=MAX_ORPHAN_ENTRIES).contains(&u64::from_le_bytes(b.try_into().unwrap()))
+        });
         if !plausible {
             return;
         }
@@ -318,7 +318,12 @@ mod tests {
         let (head, tail) = second.split_at(60);
 
         // Shred 0 (a whole batch) is lost for good; batches end in zero padding.
-        asm.insert(2, FLAG_DATA_COMPLETE_SHRED, &[tail, &[0; 16]].concat(), &mut out);
+        asm.insert(
+            2,
+            FLAG_DATA_COMPLETE_SHRED,
+            &[tail, &[0; 16]].concat(),
+            &mut out,
+        );
         assert!(out.is_empty());
         asm.insert(1, 0, head, &mut out);
         assert_eq!(tags(&out), vec![0xb]);

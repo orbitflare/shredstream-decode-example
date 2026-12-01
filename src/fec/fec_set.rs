@@ -61,7 +61,12 @@ impl FecSet {
         self.is_complete()
     }
 
-    pub fn insert_coding(&mut self, variant: ShredVariant, coding: &CodingHeader, raw: Vec<u8>) -> bool {
+    pub fn insert_coding(
+        &mut self,
+        variant: ShredVariant,
+        coding: &CodingHeader,
+        raw: Vec<u8>,
+    ) -> bool {
         if self.variant.is_none() {
             self.variant = Some(variant);
         }

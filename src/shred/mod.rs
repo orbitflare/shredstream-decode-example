@@ -68,9 +68,7 @@ impl ParsedShred {
             ParsedShred::Data {
                 common, data, raw, ..
             } => extract_data_payload(raw, data, &common.variant),
-            ParsedShred::Coding { common, raw, .. } => {
-                extract_coding_payload(raw, &common.variant)
-            }
+            ParsedShred::Coding { common, raw, .. } => extract_coding_payload(raw, &common.variant),
         }
     }
 

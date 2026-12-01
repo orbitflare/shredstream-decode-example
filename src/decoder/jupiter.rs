@@ -14,7 +14,8 @@ const EXACT_OUT_ROUTE_DISC: [u8; 8] = [208, 51, 239, 151, 123, 43, 237, 92];
 // SharedAccountsRoute family - both sourceMint (7) and destinationMint (8)
 const SHARED_ACCOUNTS_ROUTE_DISC: [u8; 8] = [193, 32, 155, 51, 65, 214, 156, 129];
 const SHARED_ACCOUNTS_ROUTE_V2_DISC: [u8; 8] = [209, 152, 83, 147, 124, 254, 216, 233];
-const SHARED_ACCOUNTS_ROUTE_WITH_TOKEN_LEDGER_DISC: [u8; 8] = [230, 121, 143, 80, 119, 159, 106, 170];
+const SHARED_ACCOUNTS_ROUTE_WITH_TOKEN_LEDGER_DISC: [u8; 8] =
+    [230, 121, 143, 80, 119, 159, 106, 170];
 const SHARED_ACCOUNTS_EXACT_OUT_DISC: [u8; 8] = [176, 209, 105, 168, 154, 125, 69, 62];
 
 // Route: [1] = user, [5] = dest mint
@@ -103,7 +104,9 @@ impl JupiterDecoder {
         signature: &str,
         slot: u64,
     ) -> Option<DecodedInstruction> {
-        let source_mint_idx = instruction_accounts.get(SHARED_SOURCE_MINT_INDEX).copied()? as usize;
+        let source_mint_idx = instruction_accounts
+            .get(SHARED_SOURCE_MINT_INDEX)
+            .copied()? as usize;
         let dest_mint_idx = instruction_accounts.get(SHARED_DEST_MINT_INDEX).copied()? as usize;
         let user_idx = instruction_accounts.get(SHARED_USER_INDEX).copied()? as usize;
 
@@ -113,8 +116,16 @@ impl JupiterDecoder {
 
         let (in_amount, out_amount, slippage_bps) = Self::parse_amounts(data);
 
-        let kind = if is_sol(&source_mint) { InstructionKind::Buy } else { InstructionKind::Sell };
-        let mint = if is_sol(&source_mint) { dest_mint } else { source_mint };
+        let kind = if is_sol(&source_mint) {
+            InstructionKind::Buy
+        } else {
+            InstructionKind::Sell
+        };
+        let mint = if is_sol(&source_mint) {
+            dest_mint
+        } else {
+            source_mint
+        };
 
         Some(DecodedInstruction {
             dex: Dex::JupiterV6,
@@ -148,7 +159,11 @@ impl JupiterDecoder {
         let (in_amount, out_amount, slippage_bps) = Self::parse_amounts(data);
 
         // No source mint in route accounts, infer direction from dest
-        let kind = if is_sol(&dest_mint) { InstructionKind::Sell } else { InstructionKind::Buy };
+        let kind = if is_sol(&dest_mint) {
+            InstructionKind::Sell
+        } else {
+            InstructionKind::Buy
+        };
 
         Some(DecodedInstruction {
             dex: Dex::JupiterV6,

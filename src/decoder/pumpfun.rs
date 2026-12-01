@@ -65,10 +65,24 @@ impl InstructionDecoder for PumpFunDecoder {
         let disc = &data[..8];
 
         if disc == CREATE_DISC {
-            return self.decode_create(accounts, instruction_accounts, CREATE_MINT_INDEX, CREATE_USER_INDEX, signature, slot);
+            return self.decode_create(
+                accounts,
+                instruction_accounts,
+                CREATE_MINT_INDEX,
+                CREATE_USER_INDEX,
+                signature,
+                slot,
+            );
         }
         if disc == CREATE_V2_DISC {
-            return self.decode_create(accounts, instruction_accounts, CREATE_V2_MINT_INDEX, CREATE_V2_USER_INDEX, signature, slot);
+            return self.decode_create(
+                accounts,
+                instruction_accounts,
+                CREATE_V2_MINT_INDEX,
+                CREATE_V2_USER_INDEX,
+                signature,
+                slot,
+            );
         }
 
         if data.len() < 24 {

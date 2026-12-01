@@ -30,7 +30,9 @@ impl Default for RaydiumAmmDecoder {
 impl RaydiumAmmDecoder {
     pub fn new() -> Self {
         Self {
-            program_id: AMM_PROGRAM_ID.parse().expect("valid raydium AMM program ID"),
+            program_id: AMM_PROGRAM_ID
+                .parse()
+                .expect("valid raydium AMM program ID"),
         }
     }
 }
@@ -123,7 +125,11 @@ impl RaydiumAmmDecoder {
         let wsol: Pubkey = WSOL_MINT.parse().unwrap();
         let sol = solana_sdk::system_program::ID;
 
-        let mint = if coin_mint == wsol || coin_mint == sol { pc_mint } else { coin_mint };
+        let mint = if coin_mint == wsol || coin_mint == sol {
+            pc_mint
+        } else {
+            coin_mint
+        };
 
         Some(DecodedInstruction {
             dex: Dex::RaydiumAmm,
@@ -167,7 +173,9 @@ impl Default for RaydiumCpmmDecoder {
 impl RaydiumCpmmDecoder {
     pub fn new() -> Self {
         Self {
-            program_id: CPMM_PROGRAM_ID.parse().expect("valid raydium CPMM program ID"),
+            program_id: CPMM_PROGRAM_ID
+                .parse()
+                .expect("valid raydium CPMM program ID"),
         }
     }
 }
@@ -278,7 +286,11 @@ impl RaydiumCpmmDecoder {
         let wsol: Pubkey = WSOL_MINT.parse().unwrap();
         let sol = solana_sdk::system_program::ID;
 
-        let mint = if mint0 == wsol || mint0 == sol { mint1 } else { mint0 };
+        let mint = if mint0 == wsol || mint0 == sol {
+            mint1
+        } else {
+            mint0
+        };
 
         Some(DecodedInstruction {
             dex: Dex::RaydiumCpmm,

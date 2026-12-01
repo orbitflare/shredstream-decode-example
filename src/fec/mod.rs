@@ -189,7 +189,13 @@ mod tests {
         b
     }
 
-    fn data_shred(slot: u64, index: u32, fec_set_index: u32, flags: u8, payload: &[u8]) -> ParsedShred {
+    fn data_shred(
+        slot: u64,
+        index: u32,
+        fec_set_index: u32,
+        flags: u8,
+        payload: &[u8],
+    ) -> ParsedShred {
         let mut raw = vec![0u8; DATA_PAYLOAD_OFFSET];
         raw.extend_from_slice(payload);
         ParsedShred::Data {
@@ -233,13 +239,22 @@ mod tests {
         let mut tracker = FecTracker::new(100);
         let mut out = Vec::new();
 
-        tracker.ingest(data_shred(5, 0, 0, FLAG_DATA_COMPLETE_SHRED, &batch(0xa)), &mut out);
-        assert!(tracker.ingest(data_shred(5, 1, 0, FLAG_LAST_SHRED_IN_SLOT, &batch(0xb)), &mut out));
+        tracker.ingest(
+            data_shred(5, 0, 0, FLAG_DATA_COMPLETE_SHRED, &batch(0xa)),
+            &mut out,
+        );
+        assert!(tracker.ingest(
+            data_shred(5, 1, 0, FLAG_LAST_SHRED_IN_SLOT, &batch(0xb)),
+            &mut out
+        ));
         assert_eq!(out.len(), 2);
         assert_eq!(tracker.active_slots(), 0);
         assert_eq!(tracker.active_sets(), 0);
 
-        assert!(!tracker.ingest(data_shred(5, 1, 0, FLAG_LAST_SHRED_IN_SLOT, &batch(0xb)), &mut out));
+        assert!(!tracker.ingest(
+            data_shred(5, 1, 0, FLAG_LAST_SHRED_IN_SLOT, &batch(0xb)),
+            &mut out
+        ));
         assert_eq!(out.len(), 2);
     }
 }

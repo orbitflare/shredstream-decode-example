@@ -39,13 +39,14 @@ async fn main() -> anyhow::Result<()> {
         }
     });
 
-    let mut pipeline = ShredPipeline::new(bind.clone()).on_transaction(Box::new(move |slot, tx| {
-        let ns = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        buffer.lock().unwrap().push((ns, tx.signature, slot));
-    }));
+    let mut pipeline =
+        ShredPipeline::new(bind.clone()).on_transaction(Box::new(move |slot, tx| {
+            let ns = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            buffer.lock().unwrap().push((ns, tx.signature, slot));
+        }));
 
     eprintln!("ours: listening on {bind}");
     pipeline.run().await
