@@ -21,7 +21,7 @@ The receive loop reads the socket directly on the pipeline thread and busy-polls
 | Example | Instructions |
 |-----|-------------|
 | Pump.fun | Buy, BuyExactSolIn, Sell, Create, CreateV2 |
-| Jupiter v6 | Route, RouteV2, SharedAccountsRoute, ExactOut (+ token ledger variants) |
+| Jupiter v6 | Route, SharedAccountsRoute, ExactOut and their `_v2` forms (+ token ledger variants) |
 | Raydium AMM | SwapBaseIn, SwapBaseOut, Initialize2 |
 | Raydium CPMM | SwapBaseInput, SwapBaseOutput, Initialize |
 | SPL Token | Transfer, TransferChecked, MintTo, Burn |
