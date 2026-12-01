@@ -53,10 +53,12 @@ impl DecoderRegistry {
         &self,
         accounts: &[Pubkey],
         instructions: &[(u8, Vec<u8>, Vec<u8>)],
-        signature: &str,
+        signature: &[u8; 64],
         slot: u64,
     ) -> Vec<DecodedInstruction> {
         let mut results = Vec::new();
+        // Encoded only once an instruction targets a registered program.
+        let mut signature_b58: Option<String> = None;
 
         for (program_id_index, ix_accounts, data) in instructions {
             let program_idx = *program_id_index as usize;
@@ -65,6 +67,8 @@ impl DecoderRegistry {
             };
 
             if let Some(decoders) = self.decoders.get(&program_id) {
+                let signature = signature_b58
+                    .get_or_insert_with(|| bs58::encode(signature).into_string());
                 for decoder in decoders {
                     if let Some(decoded) =
                         decoder.decode(accounts, ix_accounts, data, signature, slot)

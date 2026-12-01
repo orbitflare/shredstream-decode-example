@@ -94,6 +94,12 @@ impl FecSet {
         total_present >= num_data as usize
     }
 
+    /// True when every data shred arrived. Only meaningful once the set size is known.
+    pub fn has_all_data(&self) -> bool {
+        self.num_data
+            .is_some_and(|n| self.data_raws.iter().take(n as usize).flatten().count() == n as usize)
+    }
+
     fn set_fec_params(&mut self, coding: &CodingHeader) {
         if self.num_data.is_none() {
             self.num_data = Some(coding.num_data_shreds);

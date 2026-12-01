@@ -15,13 +15,11 @@ pub enum ParsedShred {
     Data {
         common: CommonHeader,
         data: DataHeader,
-        payload: Vec<u8>,
         raw: Vec<u8>,
     },
     Coding {
         common: CommonHeader,
         coding: CodingHeader,
-        payload: Vec<u8>,
         raw: Vec<u8>,
     },
 }
@@ -50,6 +48,14 @@ impl ParsedShred {
         matches!(self, ParsedShred::Data { .. })
     }
 
+    /// Data shred flags byte; 0 for coding shreds.
+    pub fn flags(&self) -> u8 {
+        match self {
+            ParsedShred::Data { data, .. } => data.flags,
+            _ => 0,
+        }
+    }
+
     pub fn is_last_in_slot(&self) -> bool {
         match self {
             ParsedShred::Data { data, .. } => data_header::is_last_in_slot(data.flags),
@@ -59,8 +65,12 @@ impl ParsedShred {
 
     pub fn payload(&self) -> &[u8] {
         match self {
-            ParsedShred::Data { payload, .. } => payload,
-            ParsedShred::Coding { payload, .. } => payload,
+            ParsedShred::Data {
+                common, data, raw, ..
+            } => extract_data_payload(raw, data, &common.variant),
+            ParsedShred::Coding { common, raw, .. } => {
+                extract_coding_payload(raw, &common.variant)
+            }
         }
     }
 
@@ -82,30 +92,16 @@ pub fn parse_shred(raw: &[u8]) -> Option<ParsedShred> {
 
     if common.variant.is_data() {
         let data = parse_data_header(raw)?;
-        let payload = extract_data_payload(raw, &data, &common.variant).to_vec();
-        tracing::trace!(
-            slot = common.slot,
-            index = common.index,
-            raw_len = raw.len(),
-            header_size = data.size,
-            payload_len = payload.len(),
-            proof_bytes = common.variant.merkle_proof_bytes(),
-            first_payload = ?&payload[..payload.len().min(16)],
-            "Data shred payload extracted"
-        );
         Some(ParsedShred::Data {
             common,
             data,
-            payload,
             raw: raw.to_vec(),
         })
     } else if common.variant.is_coding() {
         let coding = parse_coding_header(raw)?;
-        let payload = extract_coding_payload(raw, &common.variant).to_vec();
         Some(ParsedShred::Coding {
             common,
             coding,
-            payload,
             raw: raw.to_vec(),
         })
     } else {

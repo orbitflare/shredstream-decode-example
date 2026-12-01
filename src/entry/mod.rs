@@ -1,3 +1,9 @@
+pub mod tx_parser;
+
+pub use tx_parser::{
+    parse_entries, parse_single_transaction, EntryStream, ParsedEntries, ParsedTx, TxVersion,
+};
+
 use bincode::Options;
 use solana_sdk::transaction::VersionedTransaction;
 

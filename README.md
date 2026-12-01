@@ -9,10 +9,12 @@ Shred parsing is done from scratch (no `solana-ledger`) so you can see exactly h
 ## Pipeline
 
 ```
-UDP packets → parse shred headers → assemble entry batches → deserialize entries → decode instructions
+UDP packets → parse shred headers → stream shreds into entry parser → transactions → decode instructions
 ```
 
-Entry batches are decoded incrementally: data shreds feed the assembler the moment they arrive, and each batch is emitted as soon as its shreds are contiguous (marked by the `DATA_COMPLETE_SHRED` flag), without waiting for the rest of the slot. FEC sets are tracked in parallel; Reed-Solomon recovery backfills only the shreds that were lost in transit.
+Transactions are decoded incrementally: data shreds feed a streaming entry parser the moment they arrive, and each transaction is emitted as soon as the shred holding its last byte is in, without waiting for the rest of its entry batch or slot. Batches are independent (a `DATA_COMPLETE_SHRED` flag marks where the next one starts), so a lost shred only holds back its own batch while later batches keep decoding. FEC sets are tracked in parallel; as soon as any `num_data` shreds of a set are in, Reed-Solomon recovery rebuilds the data shreds that are missing or still in flight.
+
+The receive loop reads the socket directly on the pipeline thread and busy-polls while shreds are flowing, which keeps one core busy in exchange for not paying a thread wakeup per burst. Use `ShredPipeline::with_recv_spin` to shorten or disable the busy-poll window. Instruction decoding only runs when an `on_instruction` callback is registered.
 
 ## Supported Examples
 
